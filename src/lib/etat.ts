@@ -1,0 +1,38 @@
+// État de l'application, gardé dans le navigateur entre deux visites.
+import { useEffect, useState } from 'react';
+import type { AccordAbsolu, Tonique } from './theorie/moteur';
+
+export type Vue = 'gammes' | 'notes' | 'progression';
+export interface Etat {
+  vue: Vue;
+  ton: Tonique;
+  gammeId: string;
+  accord: number;
+  septiemes: boolean;
+  dieses: boolean;
+  selection: number[];
+  progression: (AccordAbsolu | null)[];
+  mesure: number;
+}
+
+const DEFAUT: Etat = {
+  vue: 'gammes', ton: { l: 1, a: 0 }, gammeId: 'mineur', accord: 0, septiemes: false, dieses: false,
+  selection: [], progression: Array(8).fill(null), mesure: 0,
+};
+const CLE = 'quintes:etat:v1';
+
+function charger(): Etat {
+  try {
+    const brut = localStorage.getItem(CLE);
+    if (brut) return { ...DEFAUT, ...JSON.parse(brut) };
+  } catch { /* stockage indisponible : on repart du défaut */ }
+  return DEFAUT;
+}
+
+export function useEtat(): [Etat, (modifs: Partial<Etat>) => void] {
+  const [etat, setEtat] = useState<Etat>(charger);
+  useEffect(() => {
+    try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch { /* stockage indisponible */ }
+  }, [etat]);
+  return [etat, (modifs) => setEtat((e) => ({ ...e, ...modifs }))];
+}
