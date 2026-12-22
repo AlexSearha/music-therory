@@ -129,7 +129,7 @@ export function roleDe(a: Accord, ton: Ton): string {
 }
 
 // ---------------------------------------------------------------- conduite des voix (SATB)
-export interface NoteVoix { midi: number; nom: string }
+export interface NoteVoix { midi: number; nom: string; t: Tonique }
 export type Voicing = [NoteVoix, NoteVoix, NoteVoix, NoteVoix]; // basse, ténor, alto, soprano
 
 const PLAGES: [number, number][] = [[40, 62], [48, 67], [55, 74], [60, 79]];
@@ -158,7 +158,7 @@ function voicings(a: Accord): { v: Voicing; cout: number }[] {
             if (al <= t || al - t > 12) continue;
             for (const s of hauteurs(m[p[2]], PLAGES[3])) {
               if (s <= al || s - al > 12) continue;
-              const n = (mid: number, i: number): NoteVoix => ({ midi: mid, nom: nomNote(m[i]) });
+              const n = (mid: number, i: number): NoteVoix => ({ midi: mid, nom: nomNote(m[i]), t: m[i] });
               res.push({ v: [n(b, basse), n(t, p[0]), n(al, p[1]), n(s, p[2])], cout: cout + (t - b > 19 ? 1 : 0) });
             }
           }

@@ -3,8 +3,11 @@ import { useEffect, useState } from 'react';
 import type { AccordAbsolu, Tonique } from './theorie/moteur';
 import type { Ton } from './theorie/harmonie';
 
-export type Vue = 'gammes' | 'notes' | 'progression' | 'modulations' | 'palette' | 'clavier';
+export type Vue = 'gammes' | 'notes' | 'progression' | 'modulations' | 'palette' | 'clavier' | 'ecole';
 export type ModeSuggestions = 'affiche' | 'apres' | 'masque';
+
+/** L'École : onglet ouvert, types d'exercices choisis, progrès. */
+export interface EtatEcole { onglet: 'oreille' | 'orchestre'; typesOreille: string[]; typesOrchestre: string[]; stats: Record<string, { essais: number; reussis: number; recents: number[]; niveau: number }> }
 
 /** Une idée gardée : une suite d'accords avec leurs voicings exacts. */
 export interface ElementCarnet { id: string; titre: string; detail: string; date: number; accords: { nom: string; midis: number[] }[] }
@@ -30,6 +33,7 @@ export interface Etat {
   clavierSuggestions: ModeSuggestions;
   clavierSon: boolean;
   carnet: ElementCarnet[];
+  ecole: EtatEcole;
 }
 
 const DEFAUT: Etat = {
@@ -38,6 +42,7 @@ const DEFAUT: Etat = {
   modDe: { t: { l: 1, a: 0 }, mode: 'mineur' }, modVers: { t: { l: 3, a: 1 }, mode: 'mineur' }, modChemin: '', modFiltre: 'tous',
   palTon: { t: { l: 1, a: 0 }, mode: 'mineur' }, palChoix: 'napolitaine',
   clavierTon: null, clavierSuggestions: 'affiche', clavierSon: false, carnet: [],
+  ecole: { onglet: 'oreille', typesOreille: ['cadences', 'fonctions', 'couleurs', 'modulation-procede', 'modulation-destination'], typesOrchestre: ['tessiture', 'intrus', 'transposition', 'erreur'], stats: {} },
 };
 const CLE = 'quintes:etat:v1';
 
