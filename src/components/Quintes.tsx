@@ -20,13 +20,21 @@ import { EtEnsuite } from './EtEnsuite';
 import { SelecteurGamme } from './SelecteurGamme';
 import { VueNotes } from './VueNotes';
 import { VueProgression } from './VueProgression';
+import { VueModulations } from './atelier/VueModulations';
+import { VuePalette } from './atelier/VuePalette';
+import { VueClavier } from './atelier/VueClavier';
+import { Carnet } from './atelier/Carnet';
+import { nouvelElement } from './atelier/Communs';
 
-const VUES: [Vue, string][] = [['gammes', 'Gammes'], ['notes', 'Trouver par les notes'], ['progression', 'Progression']];
+const VUES: [Vue, string][] = [['gammes', 'Gammes'], ['notes', 'Trouver par les notes'], ['progression', 'Progression'], ['modulations', 'Modulations'], ['palette', 'Palette'], ['clavier', 'Au clavier']];
+const ATELIER: Vue[] = ['modulations', 'palette', 'clavier'];
 
 export default function Quintes() {
   use(browser("L'état de l'application est enregistré dans le navigateur."));
   const [etat, maj] = useEtat();
   const [selecteur, setSelecteur] = useState(false);
+  const [carnetOuvert, setCarnetOuvert] = useState(false);
+  const fermerCarnet = useCallback(() => setCarnetOuvert(false), []);
   const { ton, septiemes } = etat;
   const gamme = gammeDe(etat.gammeId);
   const notes = useMemo(() => epeler(ton, gamme.formule), [ton, gamme]);
@@ -41,6 +49,13 @@ export default function Quintes() {
   const choisirTon = (t: Tonique, gammeId?: string) => maj({ ton: t, accord: 0, ...(gammeId ? { gammeId } : {}) });
   const choisirSuggestion = (s: Suggestion) => maj({ ton: s.ton, gammeId: s.gammeId, accord: 0 });
   const fermer = useCallback(() => setSelecteur(false), []);
+
+  const garder = (titre: string, detail: string, accords: { nom: string; midis: number[] }[]) => maj({ carnet: [nouvelElement(titre, detail, accords), ...etat.carnet].slice(0, 200) });
+  const versProgression = (accordsP: { nom: string; chiffre: string; pcs: number[]; midis: number[] }[]) => {
+    const p = [...accordsP, ...Array(Math.max(0, 8 - accordsP.length)).fill(null)];
+    while (p.length % 4) p.push(null);
+    maj({ vue: 'progression', progression: p, mesure: 0 });
+  };
 
   const exporter = () => {
     const titre = titreGamme(ton, gamme);
@@ -65,10 +80,11 @@ export default function Quintes() {
           {VUES.map(([v, nom]) => <button key={v} aria-pressed={etat.vue === v} onClick={() => maj({ vue: v })}>{nom}</button>)}
         </nav>
         <span className="espace" />
-        <button className="bouton" onClick={exporter} disabled={etat.vue === 'notes' || (etat.vue === 'progression' && !etat.progression.some(Boolean))}
+        <button className="bouton" onClick={() => setCarnetOuvert(true)}>Carnet{etat.carnet.length ? ` · ${etat.carnet.length}` : ''}</button>
+        {!ATELIER.includes(etat.vue) && <button className="bouton" onClick={exporter} disabled={etat.vue === 'notes' || (etat.vue === 'progression' && !etat.progression.some(Boolean))}
           title={etat.vue === 'progression' ? 'La progression, une mesure par accord' : 'La gamme, puis ses accords'}>
           Exporter en MIDI
-        </button>
+        </button>}
       </header>
 
       {etat.vue === 'gammes' && (
@@ -99,6 +115,22 @@ export default function Quintes() {
           onProgression={(p, m) => maj({ progression: p, ...(m !== undefined ? { mesure: m } : {}) })} onMesure={(m) => maj({ mesure: m })}
           onChangerGamme={() => setSelecteur(true)} />
       )}
+
+      {etat.vue === 'modulations' && (
+        <VueModulations de={etat.modDe} vers={etat.modVers} choix={etat.modChemin} filtre={etat.modFiltre}
+          onChanger={(m) => maj(m)} onGarder={garder} onProgression={versProgression} />
+      )}
+
+      {etat.vue === 'palette' && (
+        <VuePalette ton={etat.palTon} choix={etat.palChoix} onChanger={(m) => maj(m)} onGarder={garder} onProgression={versProgression} />
+      )}
+
+      {etat.vue === 'clavier' && (
+        <VueClavier tonFixe={etat.clavierTon} tonDefaut={etat.palTon} suggestions={etat.clavierSuggestions} son={etat.clavierSon}
+          onChanger={(m) => maj(m)} onGarder={garder} />
+      )}
+
+      {carnetOuvert && <Carnet carnet={etat.carnet} onCarnet={(c) => maj({ carnet: c })} onFermer={fermerCarnet} />}
 
       {selecteur && (
         <SelecteurGamme gammeId={gamme.id} tonPc={tonPc} nomTonique={nomNote(ton)} onFermer={fermer}

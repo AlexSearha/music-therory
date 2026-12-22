@@ -148,3 +148,63 @@ a { color: var(--accent); }
 
 /* Squelette affiché avant le chargement de l'application */
 .chargement { margin: 48px 28px; color: var(--doux); }
+
+/* Atelier d'harmonie */
+.navigation { max-width: 920px; flex-wrap: wrap; }
+.selecteur-ton { position: relative; display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 150px; }
+.choix-ton { width: 100%; justify-content: space-between; font-size: 15px; font-weight: 600; }
+.choix-ton::after { content: ''; width: 8px; height: 8px; border-right: 2px solid var(--doux); border-bottom: 2px solid var(--doux); transform: rotate(45deg) translateY(-3px); }
+.liste-tons { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; width: 320px; max-width: 86vw; padding: 12px; border-radius: 12px; background: #171614; border: 1px solid var(--bord2); box-shadow: 0 16px 40px rgba(0, 0, 0, .5); display: flex; flex-direction: column; gap: 10px; }
+.grille-tons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.grille-tons button { height: 40px; border-radius: 8px; border: 1px solid var(--bord2); background: var(--panneau2); font-weight: 600; }
+.grille-tons button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
+.segment { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--panneau2); border: 1px solid var(--bord); }
+.segment button { flex: 1; min-height: 36px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; font-size: 13px; font-weight: 600; }
+.segment button[aria-pressed="true"] { background: var(--accent); color: var(--sur-accent); }
+.de-vers { display: flex; align-items: flex-end; gap: 8px; }
+.carte-chemin { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 14px 16px; border-radius: 12px; background: var(--panneau); border: 1px solid var(--bord); }
+.carte-chemin[aria-pressed="true"] { background: var(--accent-sombre); border-color: var(--accent); }
+.etapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(122px, 1fr)); gap: 8px; }
+.etape { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 10px; text-align: left; background: var(--panneau2); border: 1px solid var(--bord); }
+.etape[aria-pressed="true"] { background: var(--accent-sombre); border-color: var(--accent); }
+.voix { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 520px; font-variant-numeric: tabular-nums; }
+.voix th { text-align: left; font-weight: 500; font-size: 12px; color: var(--doux); width: 72px; }
+.voix td { text-align: center; padding: 8px 6px; border-radius: 6px; background: var(--panneau2); color: var(--doux); border: 1px solid transparent; }
+.voix td small { font-size: 10px; margin-left: 2px; opacity: .7; }
+.voix td.bouge { background: var(--accent-moyen); color: var(--accent-clair); border-color: var(--accent); font-weight: 600; }
+.deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.encart { background: var(--panneau2); border-radius: 10px; padding: 14px 16px; }
+.encart p { margin: 4px 0 0; color: var(--clair); }
+.couleurs { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 8px; }
+.couleur { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 12px 14px; min-height: 72px; border-radius: 10px; background: var(--panneau); border: 1px solid var(--bord); }
+.couleur[aria-pressed="true"] { background: var(--accent-sombre); border-color: var(--accent); }
+.detail-couleur { flex: 1 1 320px; max-width: 420px; display: flex; flex-direction: column; gap: 14px; padding: 20px; position: sticky; top: 16px; }
+.note-ronde { height: 34px; min-width: 44px; padding: 0 10px; border-radius: 999px; background: var(--panneau2); border: 1px solid var(--bord2); display: inline-flex; align-items: center; justify-content: center; font-weight: 600; }
+.element-carnet { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--panneau2); border: 1px solid var(--bord); }
+.etat-midi { margin: 0; display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 8px 14px; border-radius: 999px; background: var(--panneau); border: 1px solid var(--bord); font-size: 13px; }
+.etat-midi .voyant { width: 8px; height: 8px; border-radius: 50%; background: var(--doux); flex: none; }
+.etat-midi.connecte .voyant { background: #7fbf7f; }
+.etat-midi.refuse .voyant, .etat-midi.indisponible .voyant { background: #d46a5a; }
+.accord-joue { font-size: 56px; line-height: 1; color: var(--accent-clair); }
+.piano { position: relative; height: 140px; }
+.touche-p { position: absolute; top: 0; padding: 0 0 8px; display: flex; align-items: flex-end; justify-content: center; font-size: 10px; font-weight: 600; border: 1px solid var(--fond); }
+.touche-p.blanche { height: 100%; background: #e8e4da; border-radius: 0 0 6px 6px; color: var(--sur-accent); }
+.touche-p.noire { height: 62%; background: #1b1a17; border-radius: 0 0 4px 4px; z-index: 1; color: var(--sur-accent); }
+.touche-p.enfoncee { background: var(--accent); }
+.historique { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.jalon { flex: none; min-width: 104px; padding: 10px 12px; border-radius: 10px; background: var(--panneau2); border: 1px solid var(--bord); display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.jalon strong { font-size: 17px; }
+.jalon span { font-size: 12px; color: var(--doux); }
+.jalon.couleur { border-color: var(--sable); }
+.jalon.couleur span { color: var(--sable); }
+.jalon.dernier { background: var(--accent-sombre); border-color: var(--accent); }
+.suggestion.juste { border-color: #7fbf7f; }
+.ligne-reglage { display: flex; align-items: flex-end; gap: 8px; }
+.case { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.case input { width: 20px; height: 20px; accent-color: var(--accent); }
+@media (max-width: 700px) { .trois { grid-template-columns: 1fr; } .detail-couleur { position: static; max-width: none; } }
+.entete .navigation { flex: 0 1 auto; max-width: none; }
+.entete .navigation button { flex: 0 0 auto; }
+@media (max-width: 1100px) { .entete .navigation { flex-basis: 100%; order: 3; } .entete .navigation button { flex: 1 0 auto; } }
+.selecteur-ton { flex: 0 1 220px; }
+.de-vers .selecteur-ton { flex: 1 1 0; }

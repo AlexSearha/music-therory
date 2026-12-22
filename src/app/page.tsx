@@ -11,6 +11,9 @@ function Squelette() {
           <button disabled>Gammes</button>
           <button disabled>Trouver par les notes</button>
           <button disabled>Progression</button>
+          <button disabled>Modulations</button>
+          <button disabled>Palette</button>
+          <button disabled>Au clavier</button>
         </nav>
       </header>
       <p className="chargement">Chargement…</p>

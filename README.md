@@ -2,6 +2,13 @@
 
 Application d'aide à la composition : cycle des quintes, 119 gammes (modes, gammes juives, maqâms arabes avec quarts de ton, ragas, pentatoniques, Messiaen, bebop…), partition avec armure ♯/♭, accords de la gamme, recherche d'une gamme à partir de notes, grille de progression avec modulations, export MIDI.
 
+**Atelier d'harmonie** (onglets Modulations, Palette, Au clavier) :
+
+- **Modulations** : d'une tonalité à n'importe quelle autre, tous les chemins (accord pivot, septième diminuée réinterprétée, sixte allemande, note commune, dominante directe, coupure franche), chacun joué, chiffré dans les deux tonalités et expliqué, avec la conduite des voix à quatre parties (sans quintes ni octaves parallèles).
+- **Palette** : les couleurs hors de la gamme d'une tonalité (emprunts modaux, napolitaine, sixte allemande, septième diminuée, dominante de la dominante, médiantes chromatiques, transformations P, L, R), chacune dans une petite phrase qu'on écoute.
+- **Au clavier** : branche un clavier MIDI (Chrome ou Edge) ; l'accord joué est nommé et chiffré, la tonalité est devinée, l'historique s'affiche, et trois pistes sont proposées (résoudre, surprendre, moduler), à afficher, à révéler après ton essai, ou à masquer. La souris marche aussi.
+- **Carnet** : tout ce que tu gardes (chemins, phrases, passages joués), avec écoute et export MIDI.
+
 Next.js 16.5 (App Router), React 19.3, TypeScript. La page est entièrement statique : aucune API, aucune variable d'environnement, aucune donnée envoyée. La dernière gamme choisie et la grille de progression sont gardées dans le navigateur (localStorage).
 
 ## Démarrer en local
@@ -43,6 +50,9 @@ Pour un nom de domaine personnel : dans le projet Vercel, *Settings → Domains*
 | `src/components/` | Cercle, clavier, partition, fiche de gamme, sélecteur, vues Notes et Progression |
 | `src/lib/theorie/catalogue.ts` | Toutes les gammes : 10 gammes mères et leurs modes, puis la liste `AUTRES` |
 | `src/lib/theorie/moteur.ts` | Orthographe des notes, armures, accords et fonctions, reconnaissance, modulations, suites d'accords |
+| `src/lib/theorie/harmonie.ts` | Atelier d'harmonie : accords épelés, chiffrage (dominantes secondaires, napolitaine, sixtes), chemins de modulation, conduite des voix SATB, palette, reconnaissance d'accord et de tonalité |
+| `src/components/atelier/` | Vues Modulations, Palette, Au clavier, et le carnet |
+| `src/lib/clavierMidi.ts` | Lecture du clavier MIDI (Web MIDI), pédale de sustain comprise |
 | `src/lib/audio.ts` | Lecture des gammes et accords (WebAudio) |
 | `src/lib/midi.ts` | Écriture du fichier MIDI |
 | `src/lib/etat.ts` | État de l'application, gardé dans le navigateur |
