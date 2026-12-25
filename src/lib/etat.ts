@@ -1,9 +1,13 @@
 // État de l'application, gardé dans le navigateur entre deux visites.
 import { useEffect, useState } from 'react';
 import type { AccordAbsolu, Tonique } from './theorie/moteur';
-import type { Ton } from './theorie/harmonie';
+import type { Accord, Ton } from './theorie/harmonie';
+import { RELATIONS_PAR_DEFAUT, type TypeRelation } from './theorie/reseau';
 
-export type Vue = 'gammes' | 'notes' | 'progression' | 'modulations' | 'palette' | 'clavier' | 'ecole';
+export type Vue = 'gammes' | 'notes' | 'progression' | 'modulations' | 'palette' | 'clavier' | 'reseau' | 'ecole';
+
+/** Le réseau des accords : une tonalité ou les 12, ce qui est affiché, et le chemin en cours. */
+export interface EtatReseau { vue: 'ton' | 'tout'; ton: Ton; mode: 'explorer' | 'chemin'; filtres: TypeRelation[]; enrichis: boolean; chemin: Accord[]; choisi: string | null }
 export type ModeSuggestions = 'affiche' | 'apres' | 'masque';
 
 /** L'École : onglet ouvert, types d'exercices choisis, progrès. */
@@ -34,6 +38,7 @@ export interface Etat {
   clavierSon: boolean;
   carnet: ElementCarnet[];
   ecole: EtatEcole;
+  reseau: EtatReseau;
 }
 
 const DEFAUT: Etat = {
@@ -42,14 +47,19 @@ const DEFAUT: Etat = {
   modDe: { t: { l: 1, a: 0 }, mode: 'mineur' }, modVers: { t: { l: 3, a: 1 }, mode: 'mineur' }, modChemin: '', modFiltre: 'tous',
   palTon: { t: { l: 1, a: 0 }, mode: 'mineur' }, palChoix: 'napolitaine',
   clavierTon: null, clavierSuggestions: 'affiche', clavierSon: false, carnet: [],
-  ecole: { onglet: 'oreille', typesOreille: ['cadences', 'fonctions', 'couleurs', 'modulation-procede', 'modulation-destination'], typesOrchestre: ['tessiture', 'intrus', 'transposition', 'erreur'], stats: {} },
+  reseau: { vue: 'ton', ton: { t: { l: 0, a: 0 }, mode: 'majeur' }, mode: 'explorer', filtres: RELATIONS_PAR_DEFAUT, enrichis: false, chemin: [], choisi: null },
+  ecole: { onglet: 'oreille', typesOreille: ['cadences', 'fonctions', 'couleurs', 'resolutions', 'modulation-procede', 'modulation-destination'], typesOrchestre: ['tessiture', 'intrus', 'transposition', 'erreur'], stats: {} },
 };
 const CLE = 'quintes:etat:v1';
 
 function charger(): Etat {
   try {
     const brut = localStorage.getItem(CLE);
-    if (brut) return { ...DEFAUT, ...JSON.parse(brut) };
+    if (brut) {
+      const e = { ...DEFAUT, ...JSON.parse(brut) } as Etat;
+      e.reseau = { ...DEFAUT.reseau, ...e.reseau };
+      return e;
+    }
   } catch { /* stockage indisponible : on repart du défaut */ }
   return DEFAUT;
 }

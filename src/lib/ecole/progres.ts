@@ -5,7 +5,7 @@ import type { Question } from './commun';
 
 export interface Stat { essais: number; reussis: number; recents: number[]; niveau: number }
 export type Stats = Record<string, Stat>;
-export const NIVEAU_MAX: Record<string, number> = { cadences: 3, fonctions: 3, couleurs: 2, 'modulation-procede': 2, 'modulation-destination': 2, tessiture: 2, intrus: 2, transposition: 2, erreur: 2 };
+export const NIVEAU_MAX: Record<string, number> = { resolutions: 2, cadences: 3, fonctions: 3, couleurs: 2, 'modulation-procede': 2, 'modulation-destination': 2, tessiture: 2, intrus: 2, transposition: 2, erreur: 2 };
 export const statVide = (): Stat => ({ essais: 0, reussis: 0, recents: [], niveau: 1 });
 
 /** Enregistre une réponse ; le niveau monte après 7 bonnes sur 8, redescend après 2 bonnes sur 6. */

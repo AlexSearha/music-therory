@@ -45,5 +45,5 @@ export interface Question {
   reference?: number[];           // accord de tonique pour se repérer
   portee?: { cle: Cle; notes: Hauteur[]; accord?: boolean; legende?: string };
   conducteur?: { id: string; instrument: string; reel: string; ecrit: string; nuance: string }[];
-  voir?: { vue: 'modulations' | 'palette'; libelle: string };
+  voir?: { vue: 'modulations' | 'palette' | 'reseau'; libelle: string };
 }

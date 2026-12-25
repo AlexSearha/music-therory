@@ -4,12 +4,14 @@ import {
   palette, pcT, sixteAllemande, tonDe, tonique, TOUS_LES_TONS, type Accord, type Ton,
 } from '../theorie/harmonie';
 import { melanger, tirer, type Question } from './commun';
+import { RELATIONS, reseauTon, type TypeRelation } from '../theorie/reseau';
 
-export type TypeOreille = 'cadences' | 'fonctions' | 'couleurs' | 'modulation-procede' | 'modulation-destination';
+export type TypeOreille = 'cadences' | 'fonctions' | 'couleurs' | 'resolutions' | 'modulation-procede' | 'modulation-destination';
 export const TYPES_OREILLE: { id: TypeOreille; nom: string; aide: string }[] = [
   { id: 'cadences', nom: 'Cadences', aide: 'Comment la phrase se termine' },
   { id: 'fonctions', nom: 'Fonctions', aide: 'Retrouver le degré d’un accord' },
   { id: 'couleurs', nom: 'Couleurs', aide: 'L’accord hors de la gamme' },
+  { id: 'resolutions', nom: 'Résolutions', aide: 'Quel chemin du réseau tu entends' },
   { id: 'modulation-procede', nom: 'Modulations : procédé', aide: 'Comment on change de tonalité' },
   { id: 'modulation-destination', nom: 'Modulations : destination', aide: 'Vers quelle tonalité' },
 ];
@@ -118,8 +120,35 @@ function modulationDestination(niveau: number): Question {
   };
 }
 
+/** Une flèche du réseau, entendue dans une phrase : tonique, accord de départ, accord d'arrivée. */
+function resolutions(niveau: number): Question {
+  const permis: TypeRelation[] = niveau >= 2 ? ['dominante', 'rompue', 'diminue', 'augmente', 'tritonique', 'plagale', 'emprunt']
+    : ['dominante', 'rompue', 'diminue', 'plagale'];
+  const ton = tonAuHasard(niveau);
+  const { noeuds, aretes } = reseauTon(ton, false);
+  const I = tonique(ton);
+  const nom = (id: string) => noeuds.find((n) => n.id === id)!;
+  // une flèche dont la paire d'accords n'a qu'un seul sens possible, et qui ne part pas de la tonique
+  const candidates = aretes.filter((e) => permis.includes(e.type) && nomAccord(nom(e.de).a) !== nomAccord(I)
+    && aretes.filter((x) => x.de === e.de && x.vers === e.vers).length === 1);
+  const parType = permis.filter((t) => candidates.some((e) => e.type === t));
+  const type = tirer(parType);
+  const e = tirer(candidates.filter((x) => x.type === type));
+  const X = nom(e.de).a, Y = nom(e.vers).a;
+  const phrase: Accord[] = nomAccord(Y) === nomAccord(I) ? [I, diatoniques(ton)[5], X, Y] : [I, X, Y];
+  const libelles = Object.fromEntries(RELATIONS.map((r) => [r.id, r.nom]));
+  return {
+    type: 'resolutions', consigne: 'Quel enchaînement entends-tu à la fin ?', contexte: `En ${nomTon(ton).toLowerCase()} · le 1er accord est la tonique`,
+    options: parType.map((id) => ({ id, texte: libelles[id] })), bonnes: [e.type],
+    explication: `${phrase.map(nomAccord).join(' → ')}. ${nomAccord(X)} → ${nomAccord(Y)} : ${e.libelle}.`,
+    ecoute: midis(phrase), reference: midis([I])[0],
+    voir: { vue: 'reseau', libelle: 'Voir dans le réseau' },
+  };
+}
+
 export function questionOreille(type: TypeOreille, niveau: number): Question {
   switch (type) {
+    case 'resolutions': return resolutions(niveau);
     case 'cadences': return cadence(niveau);
     case 'fonctions': return fonctions(niveau);
     case 'couleurs': return couleurs(niveau);

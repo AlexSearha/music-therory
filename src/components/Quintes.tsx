@@ -25,10 +25,11 @@ import { VuePalette } from './atelier/VuePalette';
 import { VueClavier } from './atelier/VueClavier';
 import { Carnet } from './atelier/Carnet';
 import { VueEcole } from './ecole/VueEcole';
+import { VueReseau } from './atelier/VueReseau';
 import { nouvelElement } from './atelier/Communs';
 
-const VUES: [Vue, string][] = [['gammes', 'Gammes'], ['notes', 'Trouver par les notes'], ['progression', 'Progression'], ['modulations', 'Modulations'], ['palette', 'Palette'], ['clavier', 'Au clavier'], ['ecole', 'École']];
-const ATELIER: Vue[] = ['modulations', 'palette', 'clavier', 'ecole'];
+const VUES: [Vue, string][] = [['gammes', 'Gammes'], ['notes', 'Trouver par les notes'], ['progression', 'Progression'], ['modulations', 'Modulations'], ['palette', 'Palette'], ['clavier', 'Au clavier'], ['reseau', 'Réseau'], ['ecole', 'École']];
+const ATELIER: Vue[] = ['modulations', 'palette', 'clavier', 'reseau', 'ecole'];
 
 export default function Quintes() {
   use(browser("L'état de l'application est enregistré dans le navigateur."));
@@ -129,6 +130,10 @@ export default function Quintes() {
       {etat.vue === 'clavier' && (
         <VueClavier tonFixe={etat.clavierTon} tonDefaut={etat.palTon} suggestions={etat.clavierSuggestions} son={etat.clavierSon}
           onChanger={(m) => maj(m)} onGarder={garder} />
+      )}
+
+      {etat.vue === 'reseau' && (
+        <VueReseau r={etat.reseau} onReseau={(m) => maj({ reseau: { ...etat.reseau, ...m } })} onGarder={garder} onProgression={versProgression} />
       )}
 
       {etat.vue === 'ecole' && (
